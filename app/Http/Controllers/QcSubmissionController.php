@@ -2,14 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\QcStatus;
 use App\Http\Requests\ReviewQcSubmissionRequest;
 use App\Http\Requests\StoreQcSubmissionRequest;
 use App\Models\QcSubmission;
 use App\Services\QcWorkflowService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class QcSubmissionController extends Controller
 {
+    public function index(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->role === 'reviewer') {
+            $subs = QcSubmission::with('user')
+                ->where('status', '!=', QcStatus::Draft)
+                ->orderBy('deadline')
+                ->get();
+        } else {
+            $subs = QcSubmission::where('user_id', $user->id)
+                ->latest()
+                ->get();
+        }
+
+        return view('qc-submissions.index', ['subs' => $subs]);
+    }
+
+    public function create()
+    {
+        return view('qc-submissions.create');
+    }
+
     public function store(StoreQcSubmissionRequest $request)
     {
         $data = $request->safe()->except('attachment');
@@ -19,9 +45,29 @@ class QcSubmissionController extends Controller
             $data['attachment_path'] = $request->file('attachment')->store('attachments');
         }
 
-        QcSubmission::create($data);
+        $sub = QcSubmission::create($data);
 
-        return back()->with('status', 'Submission created.');
+        return redirect()->route('qc-submissions.show', $sub)->with('status', 'Submission created.');
+    }
+
+    public function show(QcSubmission $submission)
+    {
+        Gate::authorize('view', $submission);
+
+        $submission->load('user', 'logs.user');
+
+        return view('qc-submissions.show', ['sub' => $submission]);
+    }
+
+    public function download(QcSubmission $submission)
+    {
+        Gate::authorize('view', $submission);
+
+        if (! $submission->attachment_path) {
+            abort(404);
+        }
+
+        return Storage::download($submission->attachment_path);
     }
 
     public function submit(QcSubmission $submission, QcWorkflowService $service)
