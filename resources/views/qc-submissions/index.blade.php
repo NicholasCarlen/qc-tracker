@@ -45,7 +45,7 @@
                             @endif
                             <td class="px-4 py-3">{{ $sub->deadline->format('d M Y') }}</td>
                             <td class="px-4 py-3">{{ $sub->revision_number }}</td>
-                            <td class="px-4 py-3">@include('qc-submissions._status', ['status' => $sub->status])</td>
+                            <td class="px-4 py-3">@include('partials.status-badge', ['status' => $sub->status])</td>
                         </tr>
                     @endforeach
                 </tbody>

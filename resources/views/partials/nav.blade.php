@@ -1,0 +1,15 @@
+<nav class="bg-white border-b border-gray-200">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+        <a href="{{ url('/') }}" class="font-semibold">QC Tracker</a>
+
+        <div class="flex items-center gap-4 text-sm">
+            <a href="{{ route('qc-submissions.index') }}" class="hover:underline">Submissions</a>
+            <a href="{{ route('qc-submissions.create') }}" class="hover:underline">New submission</a>
+            <span class="text-gray-500">{{ auth()->user()->name }} ({{ auth()->user()->role }})</span>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="text-red-600 hover:underline">Log out</button>
+            </form>
+        </div>
+    </div>
+</nav>

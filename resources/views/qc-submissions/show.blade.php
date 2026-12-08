@@ -11,7 +11,7 @@
                 <h1 class="text-2xl font-semibold">{{ $sub->title }}</h1>
                 <p class="text-sm text-gray-500 mt-1">by {{ $sub->user->name }} &middot; {{ $sub->division }}</p>
             </div>
-            @include('qc-submissions._status', ['status' => $sub->status])
+            @include('partials.status-badge', ['status' => $sub->status])
         </div>
 
         <dl class="grid grid-cols-2 gap-4 mt-6 text-sm">
@@ -85,9 +85,7 @@
                     <label for="feedback" class="block text-sm font-medium">Feedback</label>
                     <textarea id="feedback" name="feedback" rows="3"
                         class="w-full rounded border border-gray-300 px-3 py-2">{{ old('feedback') }}</textarea>
-                    @error('feedback')
-                        <p class="text-sm text-red-600">{{ $message }}</p>
-                    @enderror
+                    @include('partials.error', ['field' => 'feedback'])
                     <button type="submit" class="rounded bg-amber-500 text-white px-4 py-2 hover:bg-amber-400">
                         Request revision
                     </button>
