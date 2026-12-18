@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\QcSubmissionController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::redirect('/dashboard', '/qc-submissions')->name('dashboard');
+
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+    Route::get('/admin/submissions/{submission}', [AdminController::class, 'show'])->name('admin.show');
+    Route::post('/admin/submissions/{submission}/status', [AdminController::class, 'updateStatus'])->name('admin.status');
 
     Route::get('/qc-submissions', [QcSubmissionController::class, 'index'])->name('qc-submissions.index');
     Route::get('/qc-submissions/create', [QcSubmissionController::class, 'create'])->name('qc-submissions.create');
